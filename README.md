@@ -2,9 +2,13 @@
 
 [Download v0.1.0 / 下载安装包](https://github.com/williamtianqi/skycrawler/releases/tag/v0.1.0) · [SHA-256](https://github.com/williamtianqi/skycrawler/releases/download/v0.1.0/SHA256SUMS)
 
-Local HTML extraction and batch fetching. Runs on your computer without a cloud account, API key or Rust toolchain. This repository distributes binaries and documentation. Use the **Release assets**. The GitHub-generated source archives contain documentation only.
+Local HTML extraction and batch fetching. Runs on your computer without a cloud account, API key or Rust toolchain. This repository distributes binaries and documentation. Use the **Release assets**. For Python, install directly from PyPI or use the platform links below.
 
-本地运行的 HTML 正文提取与批量抓取工具。无需账号或 API Key。请使用下面的安装链接，当前版本未发布到 PyPI 或 npm 公共索引。
+本地运行的 HTML 正文提取与批量抓取工具。无需账号或 API Key。Python 用户可以直接从 [PyPI](https://pypi.org/project/skycrawler/) 安装。
+
+```sh
+pip install skycrawler
+```
 
 | Platform / 平台 | Python 3.10+ | Node.js 18+ | CLI |
 |---|---|---|---|
