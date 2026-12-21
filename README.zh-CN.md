@@ -12,9 +12,16 @@
   <a href="LICENSE"><img alt="License BSD 3-Clause" src="https://img.shields.io/badge/license-BSD--3--Clause-45658a"></a>
 </p>
 
-[架构与插件](pipeline/README.zh-CN.md) · [增量示例](examples/news.ndjson) · [源码导航](#从哪里开始读源码)
+**SkyCrawler 把 HTML 变成可检索的文档。** 单页提取直接用 Rust 核心，持续更新可接入订阅源，多机任务通过 Kafka 分配，用 PostgreSQL 共享抓取历史。
 
-**SkyCrawler 把网页变成 Markdown、纯文本和链接。** 新闻刚发布时抓单页，半小时后汇总更新，历史存档按分片恢复。Python、Node.js、Go、Java 和 .NET 使用同一个 Rust 核心，输出字段一致。
+| 选择你的任务 | 运行方式 | 得到什么 |
+| --- | --- | --- |
+| [提取单页](#30-秒看到结果) | Python 或 Node.js | Markdown、纯文本、链接和 HTML |
+| [定时增量](pipeline/README.zh-CN.md) | 仓库源码 | RSS、Atom、Sitemap、Playwright 适配与历史版本 |
+| [分布式采集](pipeline/DISTRIBUTED.md) | Kafka + PostgreSQL | 主机分区、消费组接管、事务写入、Parquet 分区 |
+| [查看运行报告](pipeline/report.py) | 离线 HTML | 分区统计、提取 P95、拒收消息和待导出文档 |
+
+[性能实测](pipeline/PERFORMANCE.md) · [恢复测试](tests/distributed_check.py) · [源码导航](#从哪里开始读源码)
 
 ## 30 秒看到结果
 
@@ -62,7 +69,18 @@ new Crawler().parse(html, "https://example.org/day1").then(page => {
 
 标题层级保留在 Markdown 中，相对链接补全为绝对地址，页内锚点自动去掉。解析过程中不会请求下一页。
 
-## 系统架构
+## 从订阅源到数仓
+
+多个进程共享持久化的版本记录。如果进程在数据库提交后、确认 Kafka 消息前退出，接手者可直接复用已保存的结果。
+
+[Kafka](pipeline/broker.py) → [Workers](pipeline/distributed.py) → [PostgreSQL](pipeline/warehouse.py) → [Parquet](pipeline/plugins.py) · [Runbook / 运行指南](pipeline/DISTRIBUTED.md)
+
+[![SkyCrawler performance on ARM64](pipeline/results.svg)](pipeline/PERFORMANCE.md)
+
+本次两进程均分了任务，但共用同一份 CPU 配额，P95 延迟反而升高。测试输入是内嵌 HTML。[指标口径与复现方法](pipeline/PERFORMANCE.md)。
+
+## 单机处理架构
+
 
 首发推送和定时更新共用版本记录。每个工作进程独立处理一个分片。实线表示仓库已有的处理流程，虚线标出搜索和数仓的外部接入点。
 

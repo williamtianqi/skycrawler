@@ -12,9 +12,16 @@
   <a href="LICENSE"><img alt="License BSD 3-Clause" src="https://img.shields.io/badge/license-BSD--3--Clause-45658a"></a>
 </p>
 
-[Architecture & plugins](pipeline/README.md) · [Incremental demo](examples/news.ndjson) · [Source map](#read-the-source)
+**SkyCrawler turns HTML into searchable documents.** Start with a local Rust extractor. Add feed updates, Kafka workers and PostgreSQL delivery when you need a shared crawl history.
 
-**SkyCrawler turns web pages into Markdown, plain text and links.** Parse saved HTML offline, fetch an article when a feed changes, or resume a long list one shard at a time. One Rust engine gives Python, Node.js, Go, Java and .NET the same document fields.
+| Choose a starting point | Run it | What you get |
+| --- | --- | --- |
+| [One page](#try-it-in-30-seconds) | Python or Node.js | Markdown, plain text, links and HTML |
+| [Recurring feeds](pipeline/README.md) | Source checkout | RSS, Atom, sitemap and Playwright adapters with revision history |
+| [Distributed ingestion](pipeline/DISTRIBUTED.md) | Kafka + PostgreSQL | Host partitioning, consumer handoff, durable outcomes and Parquet |
+| [Run report](pipeline/report.py) | Offline HTML | Partition counts, extraction P95, rejected messages and pending exports |
+
+[Measured performance](pipeline/PERFORMANCE.md) · [Recovery tests](tests/distributed_check.py) · [Source map](#read-the-source)
 
 ## Try it in 30 seconds
 
@@ -62,7 +69,18 @@ First snow.
 
 The heading stays in Markdown. The relative link becomes an absolute URL and the fragment disappears. Parsing never requests the linked page.
 
-## Architecture
+## From a feed to a warehouse
+
+Workers share a durable revision ledger. If a worker exits between database commit and Kafka acknowledgement, the next consumer can reuse the stored result.
+
+[Kafka](pipeline/broker.py) → [Workers](pipeline/distributed.py) → [PostgreSQL](pipeline/warehouse.py) → [Parquet](pipeline/plugins.py) · [Runbook / 运行指南](pipeline/DISTRIBUTED.md)
+
+[![SkyCrawler performance on ARM64](pipeline/results.svg)](pipeline/PERFORMANCE.md)
+
+On this CPU budget, the second worker split the load evenly but increased P95 latency. These numbers cover embedded HTML. [Measurements and reproduction steps](pipeline/PERFORMANCE.md).
+
+## Local pipeline
+
 
 An incoming article and a scheduled refresh share the same history. Each worker owns one shard. Solid arrows show the code in this repository. Dotted arrows show where your indexer and warehouse connect.
 

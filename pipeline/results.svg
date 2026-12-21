@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="304" viewBox="0 0 1080 304" role="img" aria-labelledby="t">
+<title id="t">Median of three runs. Offline Python SDK 360.4 parses per second. Kafka to PostgreSQL 166.8 rows per second with one worker and 159.7 with two.</title>
+<rect width="1080" height="304" rx="18" fill="#0b2238"/>
+<g font-family="Arial,Helvetica,sans-serif">
+<text x="38" y="47" fill="#80ebd2" font-size="14" font-weight="bold" letter-spacing="2">BENCHMARK   /   ARM64</text>
+<text x="1040" y="47" fill="#bacfdf" text-anchor="end" font-size="17">3 runs   ·   600 HTML pages each   ·   0.4 app CPU</text>
+<path d="M38 69 H1042 M363 94V222" stroke="#34506a"/>
+<text x="38" y="114" fill="#bacfdf" font-size="18">Offline extraction</text>
+<text x="38" y="180" fill="#f8fbff" font-size="63" font-weight="bold">360.4</text>
+<text x="38" y="214" fill="#80ebd2" font-size="18">pages/s   ·   Python SDK</text>
+<text x="408" y="114" fill="#f8fbff" font-size="20" font-weight="bold">Kafka → PostgreSQL</text>
+<text x="1040" y="114" text-anchor="end" fill="#bacfdf" font-size="16">Committed rows/s</text>
+<g fill="#cce1f0" font-size="17"><text x="408" y="162">1 worker</text><text x="408" y="211">2 workers</text></g>
+<rect x="526" y="144" width="420" height="21" rx="5" fill="#52e0c0"/>
+<rect x="526" y="193" width="402" height="21" rx="5" fill="#6ca7ed"/>
+<g fill="white" font-size="22" font-weight="bold" text-anchor="end"><text x="1040" y="163">166.8</text><text x="1040" y="212">159.7</text></g>
+<path d="M38 243 H1042" stroke="#34506a"/>
+<text x="38" y="278" fill="#bacfdf" font-size="17">Embedded HTML   /   32 hosts   /   8 partitions   /   No external web requests</text>
+</g></svg>

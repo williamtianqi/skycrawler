@@ -1,0 +1,9 @@
+SDK parse/s 360.4
+{"workers": 1, "inputs": 600, "bytes_per_html": 1065, "worker_rows": [600], "publish_s": 0.118, "durable_s": 3.786, "rows_s": 158.5, "handler_p50_ms": 2.66, "handler_p95_ms": 24.46, "sampled_mib": 518.7, "cpu_seconds": 1.32, "parquet_s": 0.491}
+{"workers": 2, "inputs": 600, "bytes_per_html": 1065, "worker_rows": [300, 300], "publish_s": 0.514, "durable_s": 3.638, "rows_s": 164.9, "handler_p50_ms": 2.61, "handler_p95_ms": 75.39, "sampled_mib": 558.8, "cpu_seconds": 1.28, "parquet_s": 0.623}
+SDK parse/s 337.9
+{"workers": 1, "inputs": 600, "bytes_per_html": 1065, "worker_rows": [600], "publish_s": 0.075, "durable_s": 3.275, "rows_s": 183.2, "handler_p50_ms": 2.63, "handler_p95_ms": 19.54, "sampled_mib": 521.0, "cpu_seconds": 1.31, "parquet_s": 1.093}
+{"workers": 2, "inputs": 600, "bytes_per_html": 1065, "worker_rows": [300, 300], "publish_s": 0.527, "durable_s": 3.758, "rows_s": 159.7, "handler_p50_ms": 2.77, "handler_p95_ms": 74.2, "sampled_mib": 558.9, "cpu_seconds": 1.31, "parquet_s": 1.32}
+SDK parse/s 375.6
+{"workers": 1, "inputs": 600, "bytes_per_html": 1065, "worker_rows": [600], "publish_s": 0.068, "durable_s": 3.598, "rows_s": 166.8, "handler_p50_ms": 2.58, "handler_p95_ms": 25.36, "sampled_mib": 520.6, "cpu_seconds": 1.31, "parquet_s": 0.496}
+{"workers": 2, "inputs": 600, "bytes_per_html": 1065, "worker_rows": [300, 300], "publish_s": 0.52, "durable_s": 3.807, "rows_s": 157.6, "handler_p50_ms": 2.64, "handler_p95_ms": 77.14, "sampled_mib": 562.5, "cpu_seconds": 1.37, "parquet_s": 0.638}
