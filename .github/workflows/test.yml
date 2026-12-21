@@ -1,0 +1,31 @@
+name: Source tests
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  acceptance:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+      - name: Build CLI and language packages
+        run: |
+          python3 -m venv .venv
+          source .venv/bin/activate
+          python -m pip install build 'setuptools>=77.0.3' wheel pyarrow
+          ./build.sh
+          python -m pip install dist/*.whl
+      - name: Test extraction, wrappers and restart behavior
+        run: |
+          source .venv/bin/activate
+          cargo test --locked --release
+          python tests/acceptance.py

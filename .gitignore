@@ -1,0 +1,10 @@
+target/
+dist/
+.venv/
+node_modules/
+__pycache__/
+*.egg-info/
+build/
+*.jsonl
+bindings/dotnet/obj/
+bindings/dotnet/bin/

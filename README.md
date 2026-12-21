@@ -1,98 +1,119 @@
 # SkyCrawler
 
-[Download v0.1.0 / 下载安装包](https://github.com/williamtianqi/skycrawler/releases/tag/v0.1.0) · [SHA-256](https://github.com/williamtianqi/skycrawler/releases/download/v0.1.0/SHA256SUMS)
+**English** · [简体中文](README.zh-CN.md) · [PyPI](https://pypi.org/project/skycrawler/) · [npm](https://www.npmjs.com/package/skycrawler) · [Download binaries](https://github.com/williamtianqi/skycrawler/releases/tag/v0.1.0)
 
-Local HTML extraction and batch fetching. Runs on your computer without a cloud account, API key or Rust toolchain. This repository distributes binaries and documentation. Install from PyPI or npm, or download the release assets below.
+Extract article text, lightweight Markdown and links from saved HTML or a list of URLs. SkyCrawler runs locally and keeps one result per input line, so you can trace every article, duplicate and failure back to your list.
 
-本地运行的 HTML 正文提取与批量抓取工具。无需账号或 API Key。Python 用户可以直接从 [PyPI](https://pypi.org/project/skycrawler/) 安装，Node.js 用户可从 [npm](https://www.npmjs.com/package/skycrawler) 安装。根据使用的语言选择一条命令。
+Use it to turn an HTML archive into search documents, review a reading list, or feed a data pipeline that needs to resume after interruption. Python, Node.js and the command line use the same Rust engine. No hosted account, database or browser is required.
+
+## Try it offline
+
+Choose one package. Both include the executable. Prebuilt packages support **macOS 11+ on Apple Silicon** and **Linux x86-64 or ARM64**. Windows and Intel Macs have no prebuilt package in this release.
+
+### Python 3.10+
 
 ```sh
-# Python 3.10+
 pip install skycrawler
+```
 
-# Node.js 18+
+```python
+from skycrawler import Crawler
+
+html = '<article><h1>Field notes</h1><p>First snow.</p></article><a href="/day2#map">Next</a>'
+page = Crawler().parse(html, "https://example.org/day1")
+print(page.markdown)
+print(page.links)
+```
+
+### Node.js 18+ and TypeScript
+
+```sh
 npm install skycrawler
 ```
 
-| Platform / 平台 | Python 3.10+ | Node.js 18+ | CLI |
-|---|---|---|---|
-| macOS Apple Silicon | [Wheel](https://github.com/williamtianqi/skycrawler/releases/download/v0.1.0/skycrawler-0.1.0-py3-none-macosx_11_0_arm64.whl) | [npm tarball](https://github.com/williamtianqi/skycrawler/releases/download/v0.1.0/skycrawler-0.1.0-darwin-arm64.tgz) | [Binary](https://github.com/williamtianqi/skycrawler/releases/download/v0.1.0/skycrawler-darwin-arm64) |
-| Linux x86-64 | [Wheel](https://github.com/williamtianqi/skycrawler/releases/download/v0.1.0/skycrawler-0.1.0-py3-none-linux_x86_64.whl) | [npm tarball](https://github.com/williamtianqi/skycrawler/releases/download/v0.1.0/skycrawler-0.1.0-linux-x64.tgz) | [Binary](https://github.com/williamtianqi/skycrawler/releases/download/v0.1.0/skycrawler-linux-x64) |
-| Linux ARM64 | [Wheel](https://github.com/williamtianqi/skycrawler/releases/download/v0.1.0/skycrawler-0.1.0-py3-none-linux_aarch64.whl) | [npm tarball](https://github.com/williamtianqi/skycrawler/releases/download/v0.1.0/skycrawler-0.1.0-linux-arm64.tgz) | [Binary](https://github.com/williamtianqi/skycrawler/releases/download/v0.1.0/skycrawler-linux-arm64) |
-
-macOS 11+ Apple Silicon tested. Linux builds cross-compiled and checked for architecture and package integrity only. Windows and Intel macOS are not supported by these builds. Packages are unsigned.
-
-## Python
-
-In a virtual environment, run the command for your platform. 在虚拟环境中选择对应系统的一条命令。
-
-~~~bash
-# macOS Apple Silicon
-python3 -m pip install https://github.com/williamtianqi/skycrawler/releases/download/v0.1.0/skycrawler-0.1.0-py3-none-macosx_11_0_arm64.whl
-# Linux x86-64
-python3 -m pip install https://github.com/williamtianqi/skycrawler/releases/download/v0.1.0/skycrawler-0.1.0-py3-none-linux_x86_64.whl
-# Linux ARM64
-python3 -m pip install https://github.com/williamtianqi/skycrawler/releases/download/v0.1.0/skycrawler-0.1.0-py3-none-linux_aarch64.whl
-~~~
-
-~~~python
-from skycrawler import Crawler
-
-crawler = Crawler(concurrency=4)
-page = crawler.parse("<main><h1>Hello</h1><p>你好</p></main>")
-print(page.markdown)
-# page = crawler.fetch(url)
-# print(crawler.run("urls.txt", "pages.jsonl"))
-~~~
-
-## Node.js
-
-~~~bash
-# macOS Apple Silicon
-npm install https://github.com/williamtianqi/skycrawler/releases/download/v0.1.0/skycrawler-0.1.0-darwin-arm64.tgz
-# Linux x86-64
-npm install https://github.com/williamtianqi/skycrawler/releases/download/v0.1.0/skycrawler-0.1.0-linux-x64.tgz
-# Linux ARM64
-npm install https://github.com/williamtianqi/skycrawler/releases/download/v0.1.0/skycrawler-0.1.0-linux-arm64.tgz
-~~~
-
-~~~js
+```js
 const { Crawler } = require("skycrawler");
-const crawler = new Crawler();
-crawler.parse("<p>Hello</p>").then(page => console.log(page.text));
-~~~
+const html = '<article><h1>Field notes</h1><p>First snow.</p></article><a href="/day2#map">Next</a>';
+new Crawler().parse(html, "https://example.org/day1").then(page => {
+  console.log(page.markdown);
+  console.log(page.links);
+});
+```
 
-## CLI / 命令行
+Both examples produce the following content. The URL supplies a base for relative links. Parsing sends no requests.
 
-Python installs the CLI. Alternatively download your platform binary, verify it against SHA256SUMS, rename it to skycrawler and make it executable. Node users can run the installed CLI at ./node_modules/.bin/skycrawler.
+```text
+# Field notes
 
-~~~bash
-skycrawler --version
-echo '<p>Hello</p>' | skycrawler parse https://example.invalid/
-skycrawler fetch "$AUTHORIZED_URL"
+First snow.
+['https://example.org/day2']
+```
+
+## What you get
+
+| When you need to… | How SkyCrawler helps |
+| --- | --- |
+| Reprocess a saved page | Pass HTML directly to `parse`. It prefers an article, then the main region, then the body. Headings and paragraphs become readable Markdown. |
+| Stay within an approved list | `fetch` checks robots.txt. Extracted links are returned as data. Neither links nor redirects trigger another page fetch. |
+| Reconcile a batch | Each input keeps its index and SHA-256 URL key. Duplicate rows remain visible without a second fetch. Failed rows retain the reason without the response body. |
+| Continue tomorrow | Run the same command with the same files. The JSONL output doubles as a checkpoint. Append new URLs at the end. |
+| Share data across tools | Parse with Node.js, inspect JSONL from the CLI and export it with Python. No second download is needed. |
+
+## From one page to a batch
+
+Use only URLs you have permission to fetch. Set `AUTHORIZED_URL` to one of them. For an npm installation use `npx --no-install skycrawler` in place of `skycrawler`.
+
+```sh
+printf '<main>Offline</main>' | skycrawler parse https://example.org/
+skycrawler fetch "${AUTHORIZED_URL:?Set an authorized URL first}"
 skycrawler run urls.txt pages.jsonl 4
-~~~
+```
 
-One authorized URL per line. Use the same input and JSONL file to resume. Preserve input order. Duplicate rows are flagged and failures are recorded. Only use a dedicated output file. A successful extraction indicates nonempty text, not verified article quality.
+Create `urls.txt` as UTF-8, one absolute HTTP(S) URL per line. The last argument sets concurrency from 1 to 16 (default 4). Requests to the same hostname run serially within one batch. For many URLs, `run` avoids launching a separate CLI process from your application for every row.
 
-每行一个授权 URL。重新运行同一命令会核对已写入的行并续跑。失败行也会保留，重复行不会重复抓取。结果包含网址和成功页面的 HTML，请妥善保管。默认检查 robots.txt，不跟随重定向、不自动扩链、不执行 JavaScript。响应上限为 4 MiB。仅访问获准使用的页面。
+```python
+from skycrawler import Crawler, export
 
-## Java 17+ / .NET 8 / Go
+stats = Crawler(concurrency=4).run("urls.txt", "pages.jsonl")
+print(stats)
+export("pages.jsonl", "pages.csv")
+# Optional, after installing pyarrow
+# export("pages.jsonl", "pages.parquet")
+```
 
-Install the matching CLI on PATH first. Download the [Java JAR](https://github.com/williamtianqi/skycrawler/releases/download/v0.1.0/skycrawler-0.1.0.jar) and add it to the classpath, or add the [.NET package](https://github.com/williamtianqi/skycrawler/releases/download/v0.1.0/SkyCrawler.0.1.0.nupkg) from a local NuGet folder.
+```js
+const { Crawler } = require("skycrawler");
+new Crawler({ concurrency: 4 }).run("urls.txt", "pages.jsonl").then(console.log);
+```
 
-~~~java
-String json = new skycrawler.SkyCrawler().parse("<p>Hello</p>", "https://example.invalid/");
-~~~
+**Example** — if two of three lines contain the same URL and the other URL returns 403, a successful first URL yields this summary.
 
-~~~csharp
-var result = await new SkyCrawler.Crawler().ParseAsync("<p>Hello</p>", "https://example.invalid/");
-~~~
+```json
+{"inputs":3,"unique":2,"duplicates":1,"succeeded":1,"failed":1,"resumed":0}
+```
 
-Go can read the CLI JSON using the standard library. No public Go module is required.
+Rerunning the unchanged list gives `resumed=3` and makes no new requests. The success and failure counts include reused rows. Retry selected failures with a separate input and a fresh output file. Changes to the completed prefix stop the run. A crash can replay work that was still in flight. Keep one output per job and protect files containing HTML or sensitive URLs. CSV and Parquet exports require a new destination.
 
-~~~go
-cmd := exec.Command("skycrawler", "parse", "https://example.invalid/")
-cmd.Stdin = strings.NewReader("<p>Hello</p>")
-data, err := cmd.Output()
-~~~
+## Read results correctly
+
+| Field | Meaning |
+| --- | --- |
+| `ok`, `error`, `status` | Check `ok` before consuming text. It signals nonempty extracted text. Check quality separately. Offline parsing has a null status. |
+| `url`, `url_sha256` | In batches the key hashes the trimmed input URL. Query order matters. Python offers explicit `canonicalize_url` and `canonical_url_hash` helpers. |
+| `title`, `text`, `markdown`, `html` | Title, readable text, simplified Markdown and decoded source HTML. Table layout and styling can be lost. |
+| `links` | Up to 2,000 distinct HTTP(S) links with fragments removed. Links can point off-site. |
+| `index`, `duplicate` | Batch-only, zero-based position and repeat flag. Count duplicates separately from failures. |
+
+For one URL use `Crawler().fetch(url)` in Python or `await new Crawler().fetch(url)` in JavaScript. A fetch failure can return valid JSON with `ok=false`. Handle process errors separately, including invalid arguments and checkpoint conflicts.
+
+- **403, 429, redirects and challenge pages** — inspect `status` and `error`. Respect access restrictions. SkyCrawler does not solve challenges or automatically retry.
+- **Missing text** — JavaScript is not executed. For dynamic pages, pass authorized rendered HTML to `parse`. Extraction works best for articles and can miss complex tables or custom layouts.
+- **Limits** — HTML is limited to 4 MiB. HTTP requests have a 15-second timeout each, excluding DNS lookup. The client blocks common private and loopback addresses by default. Do not expose it as an unrestricted URL-fetching endpoint.
+
+## Build and contribute
+
+[Source build, SDKs and tests](BUILD.md) · [Rust engine](src/lib.rs) · [Batch recovery](src/batch.rs) · [Python](python/skycrawler) · [Node.js](node) · [Go, Java and .NET](bindings)
+
+Run `cargo test --locked` before submitting changes. For extraction issues, share a minimal sanitized HTML sample, expected text, version and platform. Keep private URLs, cookies and tokens out of issues.
+
+Source is available under the [BSD 3-Clause License](LICENSE). Dependencies retain their own licenses. The original v0.1.0 release predates this source publication. Use the main branch for source and the release assets for prebuilt downloads.
