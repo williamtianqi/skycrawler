@@ -5,7 +5,9 @@ build-backend="setuptools.build_meta"
 [project]
 name="skycrawler"
 version="0.1.1"
-description="Local Rust crawler with Python bindings"
+description="Rust-powered HTML extraction and resumable web crawling for Markdown, search and RAG pipelines"
+readme="README.md"
+keywords=["web-crawler", "html-to-markdown", "text-extraction", "web-scraping", "rag", "jsonl", "rust"]
 license = "BSD-3-Clause"
 requires-python=">=3.10"
 [project.optional-dependencies]
@@ -16,3 +18,10 @@ skycrawler="skycrawler:main"
 packages=["skycrawler"]
 [tool.setuptools.package-data]
 skycrawler=["bin/*","py.typed"]
+
+[project.urls]
+Homepage="https://github.com/williamtianqi/skycrawler"
+Source="https://github.com/williamtianqi/skycrawler"
+Documentation="https://github.com/williamtianqi/skycrawler/blob/main/README.md"
+"Chinese guide"="https://github.com/williamtianqi/skycrawler/blob/main/README.zh-CN.md"
+Issues="https://github.com/williamtianqi/skycrawler/issues"

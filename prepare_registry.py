@@ -28,20 +28,11 @@ if (result.error) throw result.error;
 process.exitCode = result.status ?? 1;
 """)
     cli.chmod(0o755)
-    (node/'README.md').write_text("""# SkyCrawler
-Local HTML extraction and batch fetching for Apple Silicon macOS and Linux x64/arm64.
-Requires Node 18+. No cloud credentials. Fetch only authorized URLs.
-
-    const { Crawler } = require('skycrawler');
-    new Crawler().parse('<main>Hello</main>').then(page => console.log(page.text));
-
-[Usage](https://github.com/williamtianqi/skycrawler)
-""")
     for platform,arch in [('darwin-arm64',None),('linux-arm64','aarch64'),('linux-x64','x86_64')]:
         src = root/'dist'/(platform if arch else '')
         binary=src/'skycrawler'
         shutil.copy2(binary,node/'bin'/('skycrawler-'+platform))
-        wheel=next(src.glob('*.whl'))
+        wheel, = src.glob(f"skycrawler-{info['version']}-*.whl")
         if not arch:
             shutil.copy2(wheel,out)
             continue
@@ -54,24 +45,3 @@ Requires Node 18+. No cloud credentials. Fetch only authorized URLs.
     for path in stage.glob('*.whl'):
         shutil.copy2(path,out)
     subprocess.run(['npm','pack','--ignore-scripts','--pack-destination',str(out)],cwd=node,check=True)
-# Supply registry descriptions without changing the original GitHub release.
-for wheel in out.glob("*.whl"):
-    with tempfile.TemporaryDirectory() as temp:
-        subprocess.run([sys.executable,"-m","wheel","unpack",str(wheel)],cwd=temp,check=True)
-        folder=next(Path(temp).iterdir())
-        meta=next(folder.glob("*.dist-info/METADATA"))
-        header=meta.read_text().split("\n\n")[0].rstrip()
-        meta.write_text(header+"""
-Project-URL: Homepage, https://github.com/williamtianqi/skycrawler
-Description-Content-Type: text/markdown
-
-# SkyCrawler
-Local HTML extraction and batch fetching. For Python 3.10+ on Apple Silicon macOS and Linux x86-64 or ARM64.
-Only fetch authorized content. No cloud account is required.
-
-    from skycrawler import Crawler
-    print(Crawler().parse("<main>Hello</main>").text)
-
-[CLI and batch examples](https://github.com/williamtianqi/skycrawler)
-""")
-        subprocess.run([sys.executable,"-m","wheel","pack",str(folder),"-d",str(out)],check=True)

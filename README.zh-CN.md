@@ -2,13 +2,20 @@
 
 [English](README.md) · **简体中文** · [PyPI](https://pypi.org/project/skycrawler/) · [npm](https://www.npmjs.com/package/skycrawler) · [下载命令行工具](https://github.com/williamtianqi/skycrawler/releases/tag/v0.1.0)
 
-把本地 HTML 或一份网址清单变成可检索的正文、简化 Markdown 和链接。批量处理时，每个输入行都有对应结果。拿到一份几千行的清单，你可以查清哪些成功、哪些重复、哪些失败，以及上次处理到了哪里。
+**从分钟级新闻更新到大规模历史回填，用同一套接口把网页变成可检索的文档。** Python、Node.js、Go、Java 和 .NET 共用 Rust 引擎，输出正文、Markdown、HTML 和链接。
 
-适合整理文章存档、制作搜索语料、核对一批获授权的网页。Python、Node.js 和命令行共用一个 Rust 核心，数据在本机处理，无需配置云账号、数据库或浏览器。
+[全链路实战](examples/README.md) · [JS 渲染示例](examples/render.py) · [按主机拆分任务](examples/window.py)
+
+| 业务场景 | 如何接入 |
+| --- | --- |
+| 新闻快讯与价格更新 | 收到事件立即调用 `fetch`。定时任务每 30 分钟汇总新发和修订的网址，每个时间窗独立记录进度。 |
+| JS 动态网页 | Playwright 等待正文加载，再将渲染后的 DOM 交给 `parse`。静态页面直接通过 HTTP 获取。 |
+| 大规模历史回填 | 按主机拆分清单，队列分发给多个工作进程。某个分片中断时，单独恢复该分片。 |
+| 搜索与知识库 | 离线重算已保存的 HTML，按时间窗保留历史，按网址哈希更新索引，输出 JSONL、CSV 或 Parquet。 |
 
 ## 一分钟体验
 
-按自己的开发语言选择一种安装方式。两个安装包都带可执行文件，支持 **Apple Silicon 的 macOS 11 及以上、Linux x86-64 和 Linux ARM64**。当前版本没有 Windows 和 Intel Mac 的预编译包。
+按自己的开发语言选择一种安装方式。两个安装包都带可执行文件，支持 **Apple Silicon 的 macOS 11 及以上、Linux x86-64 和 Linux ARM64**。
 
 ### Python 3.10 及以上
 
@@ -107,10 +114,6 @@ new Crawler({ concurrency: 4 }).run("urls.txt", "pages.jsonl").then(console.log)
 | `index`、`duplicate` | 仅批量结果包含，从 0 开始计数。重复行单独统计，不计入失败。 |
 
 单页抓取可调用 Python 的 `Crawler().fetch(url)` 或 JavaScript 的 `await new Crawler().fetch(url)`。命令执行成功也可能返回 `ok=false`，请同时检查结果字段。参数错误或断点冲突会导致进程报错。
-
-- **403、429、跳转或验证页**　查看状态码和错误原因，遵守站点访问限制。工具不会自动通过验证或重试。
-- **网页可见但正文为空**　工具不执行 JavaScript。动态网页可将合法取得的渲染后 HTML 交给 `parse`。复杂布局建议先抽样检查。
-- **大小和网络限制**　HTML 上限为 4 MiB，每次 HTTP 请求超时为 15 秒，DNS 查询另计。默认拦截常见私网和回环地址，请勿将工具直接暴露为允许任意人提交网址的公共服务。
 
 ## 构建与参与开发
 

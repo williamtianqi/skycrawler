@@ -2,13 +2,20 @@
 
 **English** · [简体中文](README.zh-CN.md) · [PyPI](https://pypi.org/project/skycrawler/) · [npm](https://www.npmjs.com/package/skycrawler) · [Download binaries](https://github.com/williamtianqi/skycrawler/releases/tag/v0.1.0)
 
-Extract article text, lightweight Markdown and links from saved HTML or a list of URLs. SkyCrawler runs locally and keeps one result per input line, so you can trace every article, duplicate and failure back to your list.
+**From a breaking story to a searchable archive.** Use one Rust engine for event-driven article capture, JavaScript-rendered pages and resumable URL batches. Get text, Markdown, HTML and links in the same format across Python, Node.js, Go, Java and .NET.
 
-Use it to turn an HTML archive into search documents, review a reading list, or feed a data pipeline that needs to resume after interruption. Python, Node.js and the command line use the same Rust engine. No hosted account, database or browser is required.
+[Explore the pipeline](examples/README.md) · [Playwright demo](examples/render.py) · [Split a batch by host](examples/window.py)
+
+| Workload | How to connect it |
+| --- | --- |
+| News and price updates | Send urgent events to `fetch`. For a 30-minute refresh, schedule a list of new or edited URLs and give each window a separate checkpoint. |
+| JavaScript applications | Let Playwright wait for the content, then pass the rendered DOM to `parse`. Static pages can use the HTTP client directly. |
+| Large backfills | Split the list by hostname, dispatch one shard per worker and resume interrupted shards independently. |
+| Search and RAG | Reprocess saved HTML offline, keep history by window and update documents by URL hash. Export JSONL, CSV or Parquet. |
 
 ## Try it offline
 
-Choose one package. Both include the executable. Prebuilt packages support **macOS 11+ on Apple Silicon** and **Linux x86-64 or ARM64**. Windows and Intel Macs have no prebuilt package in this release.
+Choose one package. Both include the executable. Prebuilt packages support **macOS 11+ on Apple Silicon** and **Linux x86-64 or ARM64**.
 
 ### Python 3.10+
 
@@ -105,10 +112,6 @@ Rerunning the unchanged list gives `resumed=3` and makes no new requests. The su
 | `index`, `duplicate` | Batch-only, zero-based position and repeat flag. Count duplicates separately from failures. |
 
 For one URL use `Crawler().fetch(url)` in Python or `await new Crawler().fetch(url)` in JavaScript. A fetch failure can return valid JSON with `ok=false`. Handle process errors separately, including invalid arguments and checkpoint conflicts.
-
-- **403, 429, redirects and challenge pages** — inspect `status` and `error`. Respect access restrictions. SkyCrawler does not solve challenges or automatically retry.
-- **Missing text** — JavaScript is not executed. For dynamic pages, pass authorized rendered HTML to `parse`. Extraction works best for articles and can miss complex tables or custom layouts.
-- **Limits** — HTML is limited to 4 MiB. HTTP requests have a 15-second timeout each, excluding DNS lookup. The client blocks common private and loopback addresses by default. Do not expose it as an unrestricted URL-fetching endpoint.
 
 ## Build and contribute
 
