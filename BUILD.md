@@ -58,7 +58,7 @@ Keep the CLI on PATH. Each wrapper starts a local subprocess and reads its JSON 
 
 先将命令行工具加入 PATH。各语言通过本机子进程读取 JSON，无需启动服务器。也可从[发行页](https://github.com/williamtianqi/skycrawler/releases/tag/v0.1.0)下载 CLI、JAR 和 NuGet 包。
 
-**Java 17+** · Add dist/skycrawler-0.1.0.jar to the classpath. 将 JAR 加入类路径，返回 JSON 字符串。
+**Java 17+** · Add dist/skycrawler-0.1.1.jar to the classpath. 将 JAR 加入类路径，返回 JSON 字符串。
 
 ```java
 String json = new skycrawler.SkyCrawler().parse("<p>Hello</p>", "https://example.org/");
@@ -67,7 +67,7 @@ String json = new skycrawler.SkyCrawler().parse("<p>Hello</p>", "https://example
 **.NET 8** · In your app directory, install from the build folder. 在应用目录指定本地包目录。
 
 ```sh
-dotnet add package SkyCrawler --version 0.1.0 --source /absolute/path/to/skycrawler/dist
+dotnet add package SkyCrawler --version 0.1.1 --source /absolute/path/to/skycrawler/dist
 ```
 
 ```csharp

@@ -1,0 +1,37 @@
+name: Linux static builds
+on:
+  push:
+    branches: [codex/registry-011]
+    paths: ['src/**', 'Cargo.*', '.github/workflows/linux.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    strategy:
+      matrix:
+        include:
+          - image: ubuntu-24.04
+            arch: x86_64
+          - image: ubuntu-24.04-arm
+            arch: aarch64
+    runs-on: ${{ matrix.image }}
+    timeout-minutes: 20
+    env:
+      TARGET: ${{ matrix.arch }}-unknown-linux-musl
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y musl-tools
+          rustup target add "$TARGET"
+          cargo test --release --locked --target "$TARGET"
+          cargo build --release --locked --target "$TARGET"
+          target/$TARGET/release/skycrawler --version
+      - uses: actions/upload-artifact@v4
+        with:
+          name: skycrawler-${{ matrix.arch }}
+          path: target/${{ env.TARGET }}/release/skycrawler
+          retention-days: 2

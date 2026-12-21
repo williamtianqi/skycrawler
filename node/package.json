@@ -1,5 +1,5 @@
 {
- "name":"skycrawler", "version":"0.1.0", "private":true, "license":"BSD-3-Clause",
+ "name":"skycrawler", "version":"0.1.1", "private":true, "license":"BSD-3-Clause",
  "description":"Local Rust crawler for Node.js", "main":"index.cjs",
  "types":"index.d.ts", "bin":{"skycrawler":"bin/skycrawler"},
  "files":["bin/skycrawler","index.cjs","index.d.ts"],"engines":{"node":">=18"}

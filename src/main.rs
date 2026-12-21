@@ -11,7 +11,7 @@ fn execute() -> Result<(), Box<dyn std::error::Error>> {
     let args = args.iter().map(String::as_str).collect::<Vec<_>>();
     let result = match args.as_slice() {
         [] | ["--help"] | ["-h"] => {
-            println!("SkyCrawler 0.1.0\n  skycrawler fetch URL\n  skycrawler parse URL < page.html\n  skycrawler run INPUT.txt OUTPUT.jsonl [1..16]\n  skycrawler version\nJSON output. No link traversal or redirects.");
+            println!("SkyCrawler 0.1.1\n  skycrawler fetch URL\n  skycrawler parse URL < page.html\n  skycrawler run INPUT.txt OUTPUT.jsonl [1..16]\n  skycrawler version\nJSON output. No link traversal or redirects.");
             return Ok(());
         }
         ["version"] | ["--version"] => {

@@ -4,7 +4,7 @@ build-backend="setuptools.build_meta"
 
 [project]
 name="skycrawler"
-version="0.1.0"
+version="0.1.1"
 description="Local Rust crawler with Python bindings"
 license = "BSD-3-Clause"
 requires-python=">=3.10"

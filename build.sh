@@ -17,7 +17,7 @@ cp "$binary" "$temp/node/bin/"
 (cd "$temp/node" && node -e 'const p=require("./package.json");p.os=[process.platform];p.cpu=[process.arch];require("fs").writeFileSync("package.json",JSON.stringify(p,null,2))' && npm pack --pack-destination "$out")
 if command -v javac >/dev/null; then
   javac --release 17 -encoding UTF-8 -d "$temp/classes" bindings/java/SkyCrawler.java
-  jar cf "$out/skycrawler-0.1.0.jar" -C "$temp/classes" . LICENSE
+  jar cf "$out/skycrawler-0.1.1.jar" -C "$temp/classes" . LICENSE
 fi
 if command -v dotnet >/dev/null; then
   cp -R bindings/dotnet "$temp/dotnet"

@@ -16,12 +16,12 @@ for directory, os_name, cpu, platform in (
         assert int.from_bytes(binary[18:20], "little") == (183 if cpu == "arm64" else 62)
     else:
         assert binary[:8] == bytes.fromhex("cffaedfe0c000001")
-    with zipfile.ZipFile(directory / f"skycrawler-0.1.0-py3-none-{platform}.whl") as wheel:
+    with zipfile.ZipFile(directory / f"skycrawler-0.1.1-py3-none-{platform}.whl") as wheel:
         assert wheel.testzip() is None
         exe = next(n for n in wheel.namelist() if n.endswith("skycrawler/bin/skycrawler"))
         assert wheel.read(exe) == binary
         assert (wheel.getinfo(exe).external_attr >> 16) & 0o111
-    with tarfile.open(directory / "skycrawler-0.1.0.tgz") as npm:
+    with tarfile.open(directory / "skycrawler-0.1.1.tgz") as npm:
         spec = json.load(npm.extractfile("package/package.json"))
         assert spec["os"] == [os_name] and spec["cpu"] == [cpu]
         assert npm.getmember("package/bin/skycrawler").mode & 0o111

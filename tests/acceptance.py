@@ -54,7 +54,7 @@ def call(*args):
 
 def check_bindings(url, expected, temp):
     call("npm", "install", "--ignore-scripts", "--no-audit", "--no-fund",
-         "--prefix", temp, DIST / "skycrawler-0.1.0.tgz")
+         "--prefix", temp, DIST / "skycrawler-0.1.1.tgz")
     node = temp / "run.mjs"
     node.write_text("""import {Crawler} from 'skycrawler';
 console.log(JSON.stringify(await new Crawler().fetch(process.argv[2])));""")
@@ -66,14 +66,14 @@ console.log(JSON.stringify(await new Crawler().fetch(process.argv[2])));""")
 class Test {public static void main(String[] args) throws Exception {
     System.out.println(new SkyCrawler().fetch(args[0]));
 }}""")
-    assert json.loads(call("java", "-cp", DIST / "skycrawler-0.1.0.jar", java, url)) == expected
+    assert json.loads(call("java", "-cp", DIST / "skycrawler-0.1.1.jar", java, url)) == expected
     print("Java JAR OK", flush=True)
     dot = temp / "dot"
     dot.mkdir()
     (dot / "Demo.csproj").write_text("""<Project Sdk="Microsoft.NET.Sdk">
 <PropertyGroup><OutputType>Exe</OutputType><TargetFramework>net8.0</TargetFramework>
 <NuGetAudit>false</NuGetAudit></PropertyGroup>
-<ItemGroup><PackageReference Include="SkyCrawler" Version="0.1.0"/></ItemGroup>
+<ItemGroup><PackageReference Include="SkyCrawler" Version="0.1.1"/></ItemGroup>
 </Project>""")
     (dot / "Program.cs").write_text(
         "System.Console.WriteLine((await new SkyCrawler.Crawler().FetchAsync(args[0])).GetRawText());")
