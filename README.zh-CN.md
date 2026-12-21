@@ -12,6 +12,8 @@
   <a href="LICENSE"><img alt="License BSD 3-Clause" src="https://img.shields.io/badge/license-BSD--3--Clause-45658a"></a>
 </p>
 
+[架构与插件](pipeline/README.zh-CN.md) · [增量示例](examples/news.ndjson) · [源码导航](#从哪里开始读源码)
+
 **SkyCrawler 把网页变成 Markdown、纯文本和链接。** 新闻刚发布时抓单页，半小时后汇总更新，历史存档按分片恢复。Python、Node.js、Go、Java 和 .NET 使用同一个 Rust 核心，输出字段一致。
 
 ## 30 秒看到结果
@@ -60,16 +62,47 @@ new Crawler().parse(html, "https://example.org/day1").then(page => {
 
 标题层级保留在 Markdown 中，相对链接补全为绝对地址，页内锚点自动去掉。解析过程中不会请求下一页。
 
-## 一篇新闻从发布到入库
+## 系统架构
 
-| 时间 | 怎么处理 | 直接看代码 |
-| --- | --- | --- |
-| **09:00 · 首发** | 消息推送带来新网址，立即调用 `fetch` 提取正文，交给搜索服务。 | [事件接入](examples/README.md) |
-| **09:05 · 动态更新** | Playwright 等正文加载完成，`parse` 从渲染后的 DOM 里提取同样的字段。 | [浏览器示例](examples/render.py) |
-| **09:30 · 半小时增量** | 调度器生成新增和修订清单。按主机分片，分给多个工作进程独立处理。 | [分片脚本](examples/window.py) |
-| **夜间 · 历史回填** | 中断的分片沿用原 JSONL 续跑，完成后导出 CSV 或 Parquet。 | [恢复逻辑](src/batch.rs) |
+首发推送和定时更新共用版本记录。每个工作进程独立处理一个分片。实线表示仓库已有的处理流程，虚线标出搜索和数仓的外部接入点。
 
-抓取、正文提取、去重和断点恢复由安装包完成。浏览器、调度器、消息队列和搜索索引可以按示例接入自己的系统。
+```mermaid
+flowchart LR
+  A["RSS · Atom · Sitemap"] --> B["Events"]
+  C["Playwright DOM"] --> B
+  N["HTML · URL"] --> B
+  B --> D["Host shards"]
+  D --> E["Rust · fetch / parse"]
+  E --> F[("SQLite")]
+  F --> G["JSONL"]
+  F --> H["Parquet"]
+  G -.-> I["Search · RAG"]
+  H -.-> J["Warehouse"]
+  classDef src fill:#143450,color:#fff,stroke:#6594bd
+  classDef core fill:#076960,color:#fff,stroke:#38cfbb
+  classDef dest fill:#49387a,color:#fff,stroke:#b099ed
+  class A,C,N src
+  class B,D,E core
+  class F,G,H dest
+```
+
+| 目标 | 代码与实战 |
+| --- | --- |
+| 首发立即处理，修订内容每 30 分钟更新 | [来源与调度](pipeline/README.zh-CN.md#freshness) |
+| 等待 JS 渲染完成再提取正文 | [浏览器适配器](pipeline/plugins.py) · [演示](examples/render.py) |
+| 多台机器独立回填历史数据 | [分片与恢复流程](pipeline/README.zh-CN.md#workers) |
+| 对接数仓、搜索和知识库 | [插件目录](pipeline/README.zh-CN.md#plugins) |
+
+**试跑一次增量更新**　Python 安装包提供核心引擎，定时调度和插件随仓库源码提供。
+
+```sh
+git clone https://github.com/williamtianqi/skycrawler.git
+cd skycrawler
+pip install skycrawler
+python -m pipeline examples/news.ndjson demo --host news.example.org
+```
+
+3 条事件包含一次重复推送和一次修订，最终保存 2 个版本。再跑一遍会复用全部 3 条记录。示例使用内嵌 HTML，全程离线。
 
 ## 从哪里开始读源码
 

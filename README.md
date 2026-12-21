@@ -12,6 +12,8 @@
   <a href="LICENSE"><img alt="License BSD 3-Clause" src="https://img.shields.io/badge/license-BSD--3--Clause-45658a"></a>
 </p>
 
+[Architecture & plugins](pipeline/README.md) · [Incremental demo](examples/news.ndjson) · [Source map](#read-the-source)
+
 **SkyCrawler turns web pages into Markdown, plain text and links.** Parse saved HTML offline, fetch an article when a feed changes, or resume a long list one shard at a time. One Rust engine gives Python, Node.js, Go, Java and .NET the same document fields.
 
 ## Try it in 30 seconds
@@ -60,16 +62,47 @@ First snow.
 
 The heading stays in Markdown. The relative link becomes an absolute URL and the fragment disappears. Parsing never requests the linked page.
 
-## Follow one story from publication to search
+## Architecture
 
-| Stage | What runs | Start here |
-| --- | --- | --- |
-| **09:00 · First publication** | A webhook supplies a URL. Call `fetch` immediately and send the text to search. | [Event handler](examples/README.md) |
-| **09:05 · Live chart updates** | Playwright waits for the article to render. Pass the DOM to `parse` for the same output fields. | [Browser example](examples/render.py) |
-| **09:30 · Revised articles** | Your scheduler supplies changed URLs. Split by hostname and assign each shard to a worker. | [Window script](examples/window.py) |
-| **Overnight · Backfill** | Restart interrupted workers with the same JSONL files. Export completed rows to CSV or Parquet. | [Recovery code](src/batch.rs) |
+An incoming article and a scheduled refresh share the same history. Each worker owns one shard. Solid arrows show the code in this repository. Dotted arrows show where your indexer and warehouse connect.
 
-The package handles fetch, extraction, deduplication and checkpoints. The examples connect your browser, scheduler, queue and index. This lets you keep the infrastructure you already use.
+```mermaid
+flowchart LR
+  A["RSS · Atom · Sitemap"] --> B["Events"]
+  C["Playwright DOM"] --> B
+  N["HTML · URL"] --> B
+  B --> D["Host shards"]
+  D --> E["Rust · fetch / parse"]
+  E --> F[("SQLite")]
+  F --> G["JSONL"]
+  F --> H["Parquet"]
+  G -.-> I["Search · RAG"]
+  H -.-> J["Warehouse"]
+  classDef src fill:#143450,color:#fff,stroke:#6594bd
+  classDef core fill:#076960,color:#fff,stroke:#38cfbb
+  classDef dest fill:#49387a,color:#fff,stroke:#b099ed
+  class A,C,N src
+  class B,D,E core
+  class F,G,H dest
+```
+
+| Goal | Start here |
+| --- | --- |
+| Handle news immediately or refresh every 30 minutes | [Sources and timing](pipeline/README.md#freshness) |
+| Extract a JavaScript article after it renders | [Browser adapter](pipeline/plugins.py) · [Demo](examples/render.py) |
+| Spread a backfill across workers | [Sharding and recovery](pipeline/README.md#workers) |
+| Connect your search index or analytics store | [Plugin directory](pipeline/README.md#plugins) |
+
+**Run a revision replay** · The Python package supplies the engine. Clone the source for the scheduler and plugins.
+
+```sh
+git clone https://github.com/williamtianqi/skycrawler.git
+cd skycrawler
+pip install skycrawler
+python -m pipeline examples/news.ndjson demo --host news.example.org
+```
+
+Three events produce two versions of one article. Run it again and all three are reused. The demo reads embedded HTML offline.
 
 ## Read the source
 
