@@ -82,6 +82,7 @@ def main():
     export.add_argument("directory", type=Path)
     export.add_argument("--limit", type=int, default=256)
     commands.add_parser("status")
+    commands.add_parser("report").add_argument("path", type=Path)
     args = cli.parse_args()
     topic = os.environ["SKY_TOPIC"]
     if args.action == "submit":
@@ -103,6 +104,9 @@ def main():
             print(json.dumps(consume(kafka(), topic, os.environ["SKY_GROUP"],
                                      Handler(db, args.host), batch=args.commit_every,
                                      idle=args.idle, maximum=args.maximum)))
+        elif args.action == "report":
+            from .report import write_report
+            write_report(db, args.path)
         elif args.action == "export":
             while path := db.export(args.directory, args.limit):
                 print(path, flush=True)

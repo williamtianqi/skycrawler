@@ -39,6 +39,9 @@ class Postgres:
                 stream text, partition_id int, message_offset bigint,
                 reason text NOT NULL, payload_sha256 char(64) NOT NULL,
                 PRIMARY KEY(stream,partition_id,message_offset))""")
+            self.db.execute("""CREATE TABLE IF NOT EXISTS sky_exports (
+            id uuid PRIMARY KEY, stream text, destination text,
+            created_at timestamptz DEFAULT now(), delivered boolean DEFAULT false)""")
             self.db.execute("""CREATE OR REPLACE VIEW sky_documents AS
                 SELECT stream,url_sha256,revision,received_at,
                     outcome->>'title' AS title, outcome->>'text' AS body,
@@ -70,8 +73,8 @@ class Postgres:
 
     def stats(self):
         total, ok, pending = self.db.execute("""SELECT count(*),
-            count(*) FILTER (WHERE ok), count(*) FILTER (WHERE ok AND export_id IS NULL)
-            FROM sky_results WHERE stream=%s""", (self.stream,)).fetchone()
+            count(*) FILTER (WHERE ok), count(*) FILTER (WHERE ok AND NOT coalesce(e.delivered,false))
+            FROM sky_results r LEFT JOIN sky_exports e ON r.export_id=e.id WHERE r.stream=%s""", (self.stream,)).fetchone()
         rejected, = self.db.execute("SELECT count(*) FROM sky_rejected WHERE stream=%s",
                                     (self.stream,)).fetchone()
         return dict(unique=total, succeeded=ok, failed=total-ok,
@@ -83,9 +86,6 @@ class Postgres:
             raise ValueError("limit must be 1..4096")
         root = Path(root).resolve()
         root.mkdir(parents=True, exist_ok=True)
-        self.db.execute("""CREATE TABLE IF NOT EXISTS sky_exports (
-            id uuid PRIMARY KEY, stream text, destination text,
-            created_at timestamptz DEFAULT now(), delivered boolean DEFAULT false)""")
         # Session lock spans the SQL transaction and the filesystem rename.
         name = "sky-export:" + self.stream
         if not self.db.execute("SELECT pg_try_advisory_lock(hashtextextended(%s,0))",
