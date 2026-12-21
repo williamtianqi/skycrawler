@@ -14,20 +14,11 @@ with tempfile.TemporaryDirectory() as tmp:
     info.pop('private',None)
     info.update(repository={'type':'git','url':'git+https://github.com/williamtianqi/skycrawler.git'},os=['linux','darwin'],cpu=['arm64','x64'],files=['bin','index.cjs','index.d.ts','native.cjs'],bin={'skycrawler':'bin/cli.cjs'})
     (node/'package.json').write_text(json.dumps(info,indent=2))
-    (node/'native.cjs').write_text("""const platform = process.platform + '-' + process.arch;
-if (!['darwin-arm64','linux-arm64','linux-x64'].includes(platform))
-  throw new Error('Unsupported SkyCrawler platform: ' + platform);
-module.exports = require('node:path').join(__dirname,'bin','skycrawler-' + platform);
-""")
+    shutil.copy2(root/'node/registry/native.cjs', node/'native.cjs')
+    shutil.copy2(root/'node/registry/cli.cjs', node/'bin/cli.cjs')
+    (node/'bin/cli.cjs').chmod(0o755)
     js=node/'index.cjs'
     js.write_text(js.read_text().replace("require('node:path').join(__dirname, 'bin', 'skycrawler')", "require('./native.cjs')"))
-    cli=node/'bin/cli.cjs'
-    cli.write_text("""#!/usr/bin/env node
-const result = require('node:child_process').spawnSync(require('../native.cjs'),process.argv.slice(2),{stdio:'inherit'});
-if (result.error) throw result.error;
-process.exitCode = result.status ?? 1;
-""")
-    cli.chmod(0o755)
     for platform,arch in [('darwin-arm64',None),('linux-arm64','aarch64'),('linux-x64','x86_64')]:
         src = root/'dist'/(platform if arch else '')
         binary=src/'skycrawler'

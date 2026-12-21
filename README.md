@@ -1,23 +1,22 @@
-# SkyCrawler
+<p align="center">
+  <img src="skycrawler.svg" width="100%" alt="SkyCrawler — From web pages to searchable text">
+</p>
 
-**English** · [简体中文](README.zh-CN.md) · [PyPI](https://pypi.org/project/skycrawler/) · [npm](https://www.npmjs.com/package/skycrawler) · [Download binaries](https://github.com/williamtianqi/skycrawler/releases/tag/v0.1.0)
+<p align="center">
+  <a href="README.md">English</a> · <a href="README.zh-CN.md">简体中文</a> · <a href="https://github.com/williamtianqi/skycrawler/archive/refs/heads/main.zip">Download source ZIP</a> · <a href="BUILD.md">Build from source</a> · <a href="examples/README.md">Pipeline examples</a>
+</p>
+<p align="center">
+  <a href="https://pypi.org/project/skycrawler/"><img alt="PyPI" src="https://img.shields.io/pypi/v/skycrawler?label=PyPI&amp;color=087f8c"></a>
+  <a href="https://www.npmjs.com/package/skycrawler"><img alt="npm" src="https://img.shields.io/npm/v/skycrawler?color=cb3837"></a>
+  <a href="https://github.com/williamtianqi/skycrawler/actions/workflows/test.yml"><img alt="Source tests" src="https://github.com/williamtianqi/skycrawler/actions/workflows/test.yml/badge.svg?branch=main"></a>
+  <a href="LICENSE"><img alt="License BSD 3-Clause" src="https://img.shields.io/badge/license-BSD--3--Clause-45658a"></a>
+</p>
 
-**From a breaking story to a searchable archive.** Use one Rust engine for event-driven article capture, JavaScript-rendered pages and resumable URL batches. Get text, Markdown, HTML and links in the same format across Python, Node.js, Go, Java and .NET.
+**SkyCrawler turns web pages into Markdown, plain text and links.** Parse saved HTML offline, fetch an article when a feed changes, or resume a long list one shard at a time. One Rust engine gives Python, Node.js, Go, Java and .NET the same document fields.
 
-[Explore the pipeline](examples/README.md) · [Playwright demo](examples/render.py) · [Split a batch by host](examples/window.py)
+## Try it in 30 seconds
 
-| Workload | How to connect it |
-| --- | --- |
-| News and price updates | Send urgent events to `fetch`. For a 30-minute refresh, schedule a list of new or edited URLs and give each window a separate checkpoint. |
-| JavaScript applications | Let Playwright wait for the content, then pass the rendered DOM to `parse`. Static pages can use the HTTP client directly. |
-| Large backfills | Split the list by hostname, dispatch one shard per worker and resume interrupted shards independently. |
-| Search and RAG | Reprocess saved HTML offline, keep history by window and update documents by URL hash. Export JSONL, CSV or Parquet. |
-
-## Try it offline
-
-Choose one package. Both include the executable. Prebuilt packages support **macOS 11+ on Apple Silicon** and **Linux x86-64 or ARM64**.
-
-### Python 3.10+
+Choose one SDK. Both ship the native executable for Apple Silicon macOS and Linux x86-64 or ARM64. The example runs offline.
 
 ```sh
 pip install skycrawler
@@ -32,7 +31,8 @@ print(page.markdown)
 print(page.links)
 ```
 
-### Node.js 18+ and TypeScript
+<details>
+<summary><b>Use Node.js instead</b> · npm install skycrawler</summary>
 
 ```sh
 npm install skycrawler
@@ -47,7 +47,9 @@ new Crawler().parse(html, "https://example.org/day1").then(page => {
 });
 ```
 
-Both examples produce the following content. The URL supplies a base for relative links. Parsing sends no requests.
+</details>
+
+**Output**
 
 ```text
 # Field notes
@@ -56,15 +58,41 @@ First snow.
 ['https://example.org/day2']
 ```
 
-## What you get
+The heading stays in Markdown. The relative link becomes an absolute URL and the fragment disappears. Parsing never requests the linked page.
 
-| When you need to… | How SkyCrawler helps |
+## Follow one story from publication to search
+
+| Stage | What runs | Start here |
+| --- | --- | --- |
+| **09:00 · First publication** | A webhook supplies a URL. Call `fetch` immediately and send the text to search. | [Event handler](examples/README.md) |
+| **09:05 · Live chart updates** | Playwright waits for the article to render. Pass the DOM to `parse` for the same output fields. | [Browser example](examples/render.py) |
+| **09:30 · Revised articles** | Your scheduler supplies changed URLs. Split by hostname and assign each shard to a worker. | [Window script](examples/window.py) |
+| **Overnight · Backfill** | Restart interrupted workers with the same JSONL files. Export completed rows to CSV or Parquet. | [Recovery code](src/batch.rs) |
+
+The package handles fetch, extraction, deduplication and checkpoints. The examples connect your browser, scheduler, queue and index. This lets you keep the infrastructure you already use.
+
+## Read the source
+
+Start with [the CLI](src/main.rs). Each command maps to a Rust function. The SDKs invoke the same executable and decode its JSON output.
+
+| Component | Implementation |
 | --- | --- |
-| Reprocess a saved page | Pass HTML directly to `parse`. It prefers an article, then the main region, then the body. Headings and paragraphs become readable Markdown. |
-| Stay within an approved list | `fetch` checks robots.txt. Extracted links are returned as data. Neither links nor redirects trigger another page fetch. |
-| Reconcile a batch | Each input keeps its index and SHA-256 URL key. Duplicate rows remain visible without a second fetch. Failed rows retain the reason without the response body. |
-| Continue tomorrow | Run the same command with the same files. The JSONL output doubles as a checkpoint. Append new URLs at the end. |
-| Share data across tools | Parse with Node.js, inspect JSONL from the CLI and export it with Python. No second download is needed. |
+| Rust | [fetch](src/lib.rs#L238) · [parse](src/lib.rs#L86) · [run](src/batch.rs) · [Page](src/lib.rs#L19) |
+| Python | [Crawler & export](python/skycrawler/__init__.py) · [URL keys](python/skycrawler/canonical_url.py) |
+| Node.js | [Crawler](node/index.cjs) · [TypeScript](node/index.d.ts) · [CLI](node/registry/cli.cjs) · [Runtime](node/registry/native.cjs) |
+| Go · Java · .NET | [Go](bindings/go/skycrawler.go) · [Java](bindings/java/SkyCrawler.java) · [C#](bindings/dotnet/Crawler.cs) |
+| Build and test | [Build](build.sh) · [Packaging](prepare_registry.py) · [Rust tests](tests/core.rs) · [SDK tests](tests/acceptance.py) |
+
+```sh
+git clone https://github.com/williamtianqi/skycrawler.git
+cd skycrawler
+cargo test --release --locked
+```
+
+[Python 3.10+](python/README.md) · [Node.js 18+](node/README.md) · [Go / Java / .NET / Rust](BUILD.md) · [Releases](https://github.com/williamtianqi/skycrawler/releases/latest)
+
+<details>
+<summary><b>Batch commands, recovery and output fields</b></summary>
 
 ## From one page to a batch
 
@@ -113,10 +141,6 @@ Rerunning the unchanged list gives `resumed=3` and makes no new requests. The su
 
 For one URL use `Crawler().fetch(url)` in Python or `await new Crawler().fetch(url)` in JavaScript. A fetch failure can return valid JSON with `ok=false`. Handle process errors separately, including invalid arguments and checkpoint conflicts.
 
-## Build and contribute
+</details>
 
-[Source build, SDKs and tests](BUILD.md) · [Rust engine](src/lib.rs) · [Batch recovery](src/batch.rs) · [Python](python/skycrawler) · [Node.js](node) · [Go, Java and .NET](bindings)
-
-Run `cargo test --locked` before submitting changes. For extraction issues, share a minimal sanitized HTML sample, expected text, version and platform. Keep private URLs, cookies and tokens out of issues.
-
-Source is available under the [BSD 3-Clause License](LICENSE). Dependencies retain their own licenses. The original v0.1.0 release predates this source publication. Use the main branch for source and the release assets for prebuilt downloads.
+Use authorized URLs. Include a minimal HTML sample with sensitive data removed when [reporting a bug](https://github.com/williamtianqi/skycrawler/issues). [BSD 3-Clause](LICENSE).

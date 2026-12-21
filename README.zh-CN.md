@@ -1,23 +1,22 @@
-# SkyCrawler
+<p align="center">
+  <img src="skycrawler.svg" width="100%" alt="SkyCrawler — 从网页到可检索的正文">
+</p>
 
-[English](README.md) · **简体中文** · [PyPI](https://pypi.org/project/skycrawler/) · [npm](https://www.npmjs.com/package/skycrawler) · [下载命令行工具](https://github.com/williamtianqi/skycrawler/releases/tag/v0.1.0)
+<p align="center">
+  <a href="README.md">English</a> · <a href="README.zh-CN.md">简体中文</a> · <a href="https://github.com/williamtianqi/skycrawler/archive/refs/heads/main.zip">下载完整源码 ZIP</a> · <a href="BUILD.md">从源码构建</a> · <a href="examples/README.md">全链路实战</a>
+</p>
+<p align="center">
+  <a href="https://pypi.org/project/skycrawler/"><img alt="PyPI" src="https://img.shields.io/pypi/v/skycrawler?label=PyPI&amp;color=087f8c"></a>
+  <a href="https://www.npmjs.com/package/skycrawler"><img alt="npm" src="https://img.shields.io/npm/v/skycrawler?color=cb3837"></a>
+  <a href="https://github.com/williamtianqi/skycrawler/actions/workflows/test.yml"><img alt="Source tests" src="https://github.com/williamtianqi/skycrawler/actions/workflows/test.yml/badge.svg?branch=main"></a>
+  <a href="LICENSE"><img alt="License BSD 3-Clause" src="https://img.shields.io/badge/license-BSD--3--Clause-45658a"></a>
+</p>
 
-**从分钟级新闻更新到大规模历史回填，用同一套接口把网页变成可检索的文档。** Python、Node.js、Go、Java 和 .NET 共用 Rust 引擎，输出正文、Markdown、HTML 和链接。
+**SkyCrawler 把网页变成 Markdown、纯文本和链接。** 新闻刚发布时抓单页，半小时后汇总更新，历史存档按分片恢复。Python、Node.js、Go、Java 和 .NET 使用同一个 Rust 核心，输出字段一致。
 
-[全链路实战](examples/README.md) · [JS 渲染示例](examples/render.py) · [按主机拆分任务](examples/window.py)
+## 30 秒看到结果
 
-| 业务场景 | 如何接入 |
-| --- | --- |
-| 新闻快讯与价格更新 | 收到事件立即调用 `fetch`。定时任务每 30 分钟汇总新发和修订的网址，每个时间窗独立记录进度。 |
-| JS 动态网页 | Playwright 等待正文加载，再将渲染后的 DOM 交给 `parse`。静态页面直接通过 HTTP 获取。 |
-| 大规模历史回填 | 按主机拆分清单，队列分发给多个工作进程。某个分片中断时，单独恢复该分片。 |
-| 搜索与知识库 | 离线重算已保存的 HTML，按时间窗保留历史，按网址哈希更新索引，输出 JSONL、CSV 或 Parquet。 |
-
-## 一分钟体验
-
-按自己的开发语言选择一种安装方式。两个安装包都带可执行文件，支持 **Apple Silicon 的 macOS 11 及以上、Linux x86-64 和 Linux ARM64**。
-
-### Python 3.10 及以上
+选一种语言即可。安装包内置可执行文件，支持 Apple Silicon Mac、Linux x86-64 和 ARM64。下面的例子可以离线运行。
 
 ```sh
 pip install skycrawler
@@ -32,7 +31,8 @@ print(page.markdown)
 print(page.links)
 ```
 
-### Node.js 18 及以上，附 TypeScript 类型
+<details>
+<summary><b>使用 Node.js</b> · npm install skycrawler</summary>
 
 ```sh
 npm install skycrawler
@@ -47,7 +47,9 @@ new Crawler().parse(html, "https://example.org/day1").then(page => {
 });
 ```
 
-两段示例都能离线运行。传入的网址只用于补全相对链接。可以看到标题、正文和去掉页内锚点后的地址。
+</details>
+
+**运行结果**
 
 ```text
 # 山间笔记
@@ -56,15 +58,41 @@ new Crawler().parse(html, "https://example.org/day1").then(page => {
 ['https://example.org/day2']
 ```
 
-## 为什么用 SkyCrawler
+标题层级保留在 Markdown 中，相对链接补全为绝对地址，页内锚点自动去掉。解析过程中不会请求下一页。
 
-| 你的任务 | 工具怎么做 |
+## 一篇新闻从发布到入库
+
+| 时间 | 怎么处理 | 直接看代码 |
+| --- | --- | --- |
+| **09:00 · 首发** | 消息推送带来新网址，立即调用 `fetch` 提取正文，交给搜索服务。 | [事件接入](examples/README.md) |
+| **09:05 · 动态更新** | Playwright 等正文加载完成，`parse` 从渲染后的 DOM 里提取同样的字段。 | [浏览器示例](examples/render.py) |
+| **09:30 · 半小时增量** | 调度器生成新增和修订清单。按主机分片，分给多个工作进程独立处理。 | [分片脚本](examples/window.py) |
+| **夜间 · 历史回填** | 中断的分片沿用原 JSONL 续跑，完成后导出 CSV 或 Parquet。 | [恢复逻辑](src/batch.rs) |
+
+抓取、正文提取、去重和断点恢复由安装包完成。浏览器、调度器、消息队列和搜索索引可以按示例接入自己的系统。
+
+## 从哪里开始读源码
+
+从[命令行入口](src/main.rs)开始，每个命令都能找到对应的 Rust 函数。各语言 SDK 调用同一份可执行文件，再读取 JSON 结果。
+
+| 模块 | 实现位置 |
 | --- | --- |
-| 把已保存的网页转成知识库文档 | 用 `parse` 直接解析。优先提取 article，其次是 main 和 body，保留标题层级、段落和列表等基础结构。 |
-| 只处理明确授权的地址 | 抓取前检查 robots.txt。提取到的链接只作为结果返回，不自动扩展站点，也不跟随重定向。 |
-| 向数据使用者交代每一条输入的去向 | 返回原始行号和网址哈希。重复行保留标记，避免重复请求。失败行记录原因，不保存失败页面的正文。 |
-| 批量任务被中断 | 保留 JSONL 结果文件，原命令再跑一次即可核对并复用已有记录。可以在输入文件末尾追加新地址。 |
-| 团队使用不同语言 | Node.js 生成的 JSONL 可直接交给 Python 导出 CSV 或 Parquet，全程无需重新抓取。 |
+| Rust | [fetch](src/lib.rs#L238) · [parse](src/lib.rs#L86) · [run](src/batch.rs) · [Page](src/lib.rs#L19) |
+| Python | [Crawler & export](python/skycrawler/__init__.py) · [URL keys](python/skycrawler/canonical_url.py) |
+| Node.js | [Crawler](node/index.cjs) · [TypeScript](node/index.d.ts) · [CLI](node/registry/cli.cjs) · [Runtime](node/registry/native.cjs) |
+| Go · Java · .NET | [Go](bindings/go/skycrawler.go) · [Java](bindings/java/SkyCrawler.java) · [C#](bindings/dotnet/Crawler.cs) |
+| 构建与测试 | [Build](build.sh) · [Packaging](prepare_registry.py) · [Rust tests](tests/core.rs) · [SDK tests](tests/acceptance.py) |
+
+```sh
+git clone https://github.com/williamtianqi/skycrawler.git
+cd skycrawler
+cargo test --release --locked
+```
+
+[Python 3.10+](python/README.md) · [Node.js 18+](node/README.md) · [Go / Java / .NET / Rust](BUILD.md) · [发行版本](https://github.com/williamtianqi/skycrawler/releases/latest)
+
+<details>
+<summary><b>批处理命令、恢复规则和输出字段</b></summary>
 
 ## 从单页到批量
 
@@ -115,10 +143,6 @@ new Crawler({ concurrency: 4 }).run("urls.txt", "pages.jsonl").then(console.log)
 
 单页抓取可调用 Python 的 `Crawler().fetch(url)` 或 JavaScript 的 `await new Crawler().fetch(url)`。命令执行成功也可能返回 `ok=false`，请同时检查结果字段。参数错误或断点冲突会导致进程报错。
 
-## 构建与参与开发
+</details>
 
-[构建、其他语言和测试](BUILD.md) · [Rust 核心](src/lib.rs) · [断点续跑](src/batch.rs) · [Python](python/skycrawler) · [Node.js](node) · [Go、Java 和 .NET](bindings)
-
-提交修改前请执行 `cargo test --locked`。反馈提取问题时，请提供脱敏后的最小 HTML、预期正文、版本和操作系统，去掉私有网址、Cookie 和令牌。
-
-源码采用 [BSD 三条款许可](LICENSE)，各依赖保留各自的许可证。最初的 v0.1.0 发行版早于源码公开。请从 main 分支获取源码，从发行页下载预编译包。
+请处理获授权的网址。[反馈问题](https://github.com/williamtianqi/skycrawler/issues)时附上已脱敏的最小 HTML 示例。开源协议为 [BSD 三条款许可](LICENSE)。
