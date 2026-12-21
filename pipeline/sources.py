@@ -49,7 +49,7 @@ def events(path):
             yield event
 
 
-def feed(path):
+def feed(path, *, publication_only=False):
     """Read RSS 2, Atom or a sitemap urlset. Missing dates mean first sight only."""
     root = ET.parse(path).getroot()
     for node in root.iter():
@@ -68,8 +68,11 @@ def feed(path):
             url = next((link.get("href") for link in item.findall("link")
                         if link.get("rel", "alternate") == "alternate"), None)
         if not url or not url.strip():
+            if publication_only:
+                continue
             raise ValueError("entry lacks a URL")
-        date = next((item.findtext(k).strip() for k in
-                     ("updated", "lastmod", "pubDate", "published")
+        keys = (("news/publication_date", "pubDate", "published") if publication_only else
+                ("updated", "lastmod", "pubDate", "published", "news/publication_date"))
+        date = next((item.findtext(k).strip() for k in keys
                      if item.findtext(k) and item.findtext(k).strip()), "")
         yield Event(url.strip(), date or "first", date)

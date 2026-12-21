@@ -74,7 +74,7 @@ The heading stays in Markdown. The relative link becomes an absolute URL and the
 
 Keep the one-line alert in the reading feed. When the full article arrives, check the headline, body length, repetition and freshness before sending it to search. Each revision ships independently.
 
-[Run the news demo](pipeline/NEWS.md) · [Connect RSS and Atom](pipeline/news_http.py) · [Inspect deadline logic](pipeline/news.py)
+[Fetch new stories immediately](pipeline/NEWS.md#first-editions--首发新闻) · [Run the news demo](pipeline/NEWS.md) · [Connect RSS and Atom](pipeline/news_http.py) · [Inspect deadline logic](pipeline/news.py)
 
 ## From a feed to a warehouse
 

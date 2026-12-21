@@ -55,7 +55,9 @@ def review(row, minimum):
 
 
 class Bulletin:
-    def __init__(self, minutes=25, minimum=120):
+    def __init__(self, minutes=25, minimum=120, first_edition=False, zone=None):
+        self.first_edition = first_edition
+        self.zone = zone
         if minutes <= 0 or minimum < 1:
             raise ValueError("positive target and minimum required")
         self.budget = minutes * 60
@@ -67,15 +69,28 @@ class Bulletin:
         with (directory / "reading.jsonl").open("x", encoding="utf-8") as read, \
              (directory / "index.jsonl").open("x", encoding="utf-8") as index:
             for row in rows:
-                verdict = review(row, self.minimum)
+                details = {}
+                if self.first_edition:
+                    from .edition import assess
+                    details = assess(row, self.minimum, self.zone)
+                    verdict = details.pop("quality")
+                else:
+                    verdict = review(row, self.minimum)
                 counts[verdict] += 1
-                if verdict == "failed":
+                if verdict in ("failed", "filtered"):
                     continue
-                timing = freshness(row["updated"], row["finished_at"], self.budget)
+                stamp = row["updated"]
+                if self.first_edition:
+                    from datetime import timezone
+                    published = details["published"]
+                    stamp = (datetime.fromtimestamp(published, timezone.utc).isoformat()
+                             if published is not None else "")
+                    counts[details["evidence"]] += 1
+                timing = freshness(stamp, row["finished_at"], self.budget)
                 counts[timing] += 1
                 entry = {key: row[key] for key in ("url", "url_sha256", "revision",
                          "updated", "title", "text", "markdown", "links", "finished_at")}
-                entry.update(freshness=timing, quality=verdict, target_s=self.budget)
+                entry.update(**details, freshness=timing, quality=verdict, target_s=self.budget)
                 line = json.dumps(entry, ensure_ascii=False) + "\n"
                 read.write(line)
                 if verdict == "accepted" and timing == "on_time":
@@ -87,9 +102,10 @@ class Bulletin:
         self.totals.update(counts)
 
 
-def run(items, state, hosts, minutes=25, minimum=120, clock=time.time, extract=None):
+def run(items, state, hosts, minutes=25, minimum=120, clock=time.time, extract=None,
+        *, first_edition=False, zone=None):
     """Order the current snapshot by deadline. Never discard a late article."""
-    bulletin = Bulletin(minutes, minimum)
+    bulletin = Bulletin(minutes, minimum, first_edition, zone)
     now = clock()
     def priority(event):
         stamp = source_epoch(event.updated)
@@ -101,7 +117,7 @@ def run(items, state, hosts, minutes=25, minimum=120, clock=time.time, extract=N
 
     # A malformed date should not prevent unrelated articles from being processed.
     def normalized():
-        for item in sorted(items, key=priority):
+        for item in (items if first_edition else sorted(items, key=priority)):
             if source_epoch(item.updated) is None:
                 yield Event(item.url, item.revision, "", item.html)
             else:
@@ -122,7 +138,25 @@ def main():
     cli.add_argument("--min-chars", type=int, default=120)
     cli.add_argument("--every", type=int, help="seconds between poll starts")
     cli.add_argument("--cycles", type=int)
+    cli.add_argument("--first-edition", action="store_true",
+                     help="dispatch dated feed entries immediately and index by page publication")
+    cli.add_argument("--publisher-zone", help="IANA time zone for undated offsets on one publisher")
+    cli.add_argument("--exclude-url", action="append", default=[],
+                     help="skip a known section or tool URL before first-edition fetch (repeatable)")
     args = cli.parse_args()
+    if args.exclude_url and not args.first_edition:
+        cli.error("--exclude-url requires --first-edition")
+    if args.first_edition and args.format != "feed":
+        cli.error("--first-edition requires a news sitemap, RSS or Atom feed")
+    if args.publisher_zone:
+        from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
+        if not args.first_edition or len(args.host) != 1:
+            cli.error("--publisher-zone requires --first-edition and exactly one host")
+        try:
+            ZoneInfo(args.publisher_zone)
+        except (ZoneInfoNotFoundError, ValueError):
+            cli.error("unknown time zone")
+    from .edition import discoveries
     remote = args.source.startswith("https://")
     if remote and args.format != "feed":
         cli.error("remote inputs must be XML feeds")
@@ -137,12 +171,16 @@ def main():
         start = time.monotonic()
         if remote:
             from .news_http import download
-            items = feed(io.BytesIO(download(args.source, args.host)))
+            source = io.BytesIO(download(args.source, args.host))
         else:
-            reader = events if args.format == "events" else feed
-            items = reader(Path(args.source))
+            source = Path(args.source)
+        reader = events if args.format == "events" else feed
+        items = (discoveries(source, since=time.time() - args.target_minutes * 60,
+                             exclude_urls=set(args.exclude_url))
+                 if args.first_edition else reader(source))
         print(json.dumps(run(items, args.state, args.host, args.target_minutes,
-                             args.min_chars)), flush=True)
+                             args.min_chars, first_edition=args.first_edition,
+                             zone=args.publisher_zone)), flush=True)
         rounds += 1
         if not args.every or rounds == args.cycles:
             return

@@ -74,7 +74,7 @@ new Crawler().parse(html, "https://example.org/day1").then(page => {
 
 首发只有一句话时，先让读者看到。修订稿补全细节后，检查标题、正文长度、重复度和时效，再交给搜索。每篇稿件完成后单独交付，迟到的旧稿留在历史记录里。
 
-[试跑新闻更新](pipeline/NEWS.md) · [接入 RSS 和 Atom](pipeline/news_http.py) · [查看时效判断代码](pipeline/news.py)
+[发现即抓与首发核验](pipeline/NEWS.md#first-editions--首发新闻) · [试跑新闻更新](pipeline/NEWS.md) · [接入 RSS 和 Atom](pipeline/news_http.py) · [查看时效判断代码](pipeline/news.py)
 
 ## 从订阅源到数仓
 

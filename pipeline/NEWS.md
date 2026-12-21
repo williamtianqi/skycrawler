@@ -22,6 +22,35 @@ flowchart LR
     class R,I accent
 ```
 
+## First editions · 首发新闻
+
+From a source checkout with the Python SDK installed, set `FEED_URL` to your authorized HTTPS feed and `HOST` to its hostname. Use a new state directory for this policy. Add another `--host` for each approved article hostname.
+
+在源码目录安装 Python SDK 后，把 `FEED_URL` 设为授权的 HTTPS 新闻源，把 `HOST` 设为其主机名。首发策略使用独立状态目录。文章与入口主机名不一致时，用多个 `--host` 分别指定。
+
+```sh
+python -m pipeline.news "$FEED_URL" ./first-editions \
+  --host "$HOST" --first-edition --target-minutes 25 \
+  --every 300 --cycles 20
+```
+
+| Stage · 阶段 | Behavior · 行为 |
+|---|---|
+| Discover · 发现 | Process RSS pubDate, Atom published and news sitemap publication_date in feed order as soon as the snapshot arrives. Skip missing, future and stale feed dates. 读取快照后按来源顺序立即派发，不等整批排序。忽略无首发日期、未来或已超时的条目。 |
+| Select · 筛选 | Reject common home, directory, profile and utility routes before fetching. Repeat `--exclude-url` for known section URLs. 常见首页、目录、个人资料及工具路由在请求前过滤。可以重复指定需跳过的完整网址。 |
+| Verify · 核时 | Read page metadata, structured data and visible timestamps. Keep the evidence field. Modified dates do not restart the clock. 解析页面元数据、结构化字段及可见时间，保留证据来源。修改时间不重置首发计时。 |
+| Deliver · 输出 | Write eligible articles to reading.jsonl. Only timely articles passing the text and paragraph checks reach index.jsonl. Raw extraction results remain in the worker ledger and raw export. 阅读流保留可识别的文章，实时索引需要同时满足时效、标题、正文与段落要求。原始导出和账本保留提取记录。 |
+
+For one publisher, `--publisher-zone Asia/Shanghai` supplies an IANA zone for a local timestamp without an offset. Inferred times are labelled `inferred` and may enter the index when you enable this option. Omit it for explicit offsets only. The `published` field is Unix seconds. Unknown or conflicting dates cannot enter the index. A headline, article tag or paragraph is a heuristic. Review a sample for every new publisher.
+
+单一主机可以用 `--publisher-zone Asia/Shanghai` 解释缺少时区的本地时间。开启后，推定结果标为 `inferred`，可进入索引。只接受明确时区时省略此选项。`published` 为 Unix 秒数。无法确认或相互冲突的时间不进索引。页面类型和正文检查属于启发式判断，新站需抽样核验。
+
+One exact URL is attempted once per first-edition ledger, including failures. Use the default revision workflow for corrections and a separate authorized retry process for failures. Polling is sequential per command, so a slow fetch can delay later items. Use independent state directories and non-overlapping publisher assignments for parallel workers.
+
+每个首发账本对同一完整网址只尝试一次，失败也记账。修订稿继续用默认模式，失败重试由独立流程处理。一个命令按顺序抓取，慢请求可能推迟后续文章。多进程并行时请分配互不重叠的站点和独立状态目录。
+
+[Discovery and evidence · 发现与核时](edition.py) · [Regression tests · 回归检查](../tests/test_edition.py)
+
 ## Try a news desk offline · 离线体验
 
 The news command is in the source checkout. Run the commands below with Python 3.10+ on a supported platform. Use a fresh state directory for this example.
