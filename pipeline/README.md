@@ -1,5 +1,7 @@
 # From a feed update to a document batch
 
+[Live news · 实时新闻与 25 分钟时效目标](NEWS.md)
+
 [简体中文](README.zh-CN.md) · [Home](../README.md) · [Tests](../tests/test_pipeline.py)
 
 Run from the source checkout with Python 3.10+ and SkyCrawler installed.

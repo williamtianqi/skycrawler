@@ -1,5 +1,7 @@
 # 从一条快讯到一批可入库的文档
 
+[Live news · 实时新闻与 25 分钟时效目标](NEWS.md)
+
 [English](README.md) · [首页](../README.zh-CN.md) · [测试](../tests/test_pipeline.py)
 
 在源码仓库根目录运行，使用 Python 3.10 及以上版本并安装 SkyCrawler。

@@ -16,6 +16,7 @@
 
 | Choose a starting point | Run it | What you get |
 | --- | --- | --- |
+| [Live news](pipeline/NEWS.md) | Poll every minute, configurable 25-minute target | Revision history, reading feed and live index candidates |
 | [One page](#try-it-in-30-seconds) | Python or Node.js | Markdown, plain text, links and HTML |
 | [Recurring feeds](pipeline/README.md) | Source checkout | RSS, Atom, sitemap and Playwright adapters with revision history |
 | [Distributed ingestion](pipeline/DISTRIBUTED.md) | Kafka + PostgreSQL | Host partitioning, consumer handoff, durable outcomes and Parquet |
@@ -68,6 +69,12 @@ First snow.
 ```
 
 The heading stays in Markdown. The relative link becomes an absolute URL and the fragment disappears. Parsing never requests the linked page.
+
+## A breaking alert and its follow-up
+
+Keep the one-line alert in the reading feed. When the full article arrives, check the headline, body length, repetition and freshness before sending it to search. Each revision ships independently.
+
+[Run the news demo](pipeline/NEWS.md) · [Connect RSS and Atom](pipeline/news_http.py) · [Inspect deadline logic](pipeline/news.py)
 
 ## From a feed to a warehouse
 

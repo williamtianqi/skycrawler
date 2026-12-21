@@ -16,6 +16,7 @@
 
 | 选择你的任务 | 运行方式 | 得到什么 |
 | --- | --- | --- |
+| [实时新闻](pipeline/NEWS.md) | 每分钟轮询，25 分钟可调目标 | 首发与修订去重、快讯阅读流、实时索引候选 |
 | [提取单页](#30-秒看到结果) | Python 或 Node.js | Markdown、纯文本、链接和 HTML |
 | [定时增量](pipeline/README.zh-CN.md) | 仓库源码 | RSS、Atom、Sitemap、Playwright 适配与历史版本 |
 | [分布式采集](pipeline/DISTRIBUTED.md) | Kafka + PostgreSQL | 主机分区、消费组接管、事务写入、Parquet 分区 |
@@ -68,6 +69,12 @@ new Crawler().parse(html, "https://example.org/day1").then(page => {
 ```
 
 标题层级保留在 Markdown 中，相对链接补全为绝对地址，页内锚点自动去掉。解析过程中不会请求下一页。
+
+## 一条快讯，两种交付
+
+首发只有一句话时，先让读者看到。修订稿补全细节后，检查标题、正文长度、重复度和时效，再交给搜索。每篇稿件完成后单独交付，迟到的旧稿留在历史记录里。
+
+[试跑新闻更新](pipeline/NEWS.md) · [接入 RSS 和 Atom](pipeline/news_http.py) · [查看时效判断代码](pipeline/news.py)
 
 ## 从订阅源到数仓
 
