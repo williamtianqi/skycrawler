@@ -35,6 +35,8 @@ class Postgres:
                 )""")
             self.db.execute("""CREATE INDEX IF NOT EXISTS sky_outbox
                 ON sky_results (stream,received_at) WHERE export_id IS NULL""")
+            self.db.execute("""CREATE INDEX IF NOT EXISTS sky_selected
+                ON sky_results (stream,export_id,task) WHERE export_id IS NOT NULL""")
             self.db.execute("""CREATE TABLE IF NOT EXISTS sky_rejected (
                 stream text, partition_id int, message_offset bigint,
                 reason text NOT NULL, payload_sha256 char(64) NOT NULL,

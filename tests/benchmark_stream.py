@@ -51,6 +51,11 @@ def cpu():
     return 0
 
 
+def memory_mib():
+    path = Path("/sys/fs/cgroup/memory.current")
+    return int(path.read_text()) / 1048576 if path.exists() else None
+
+
 def run(n, workers):
     topic = "sky_bench_" + uuid.uuid4().hex
     db = Postgres(os.environ["SKY_PG"], topic)
@@ -76,11 +81,16 @@ def run(n, workers):
             raise TimeoutError("worker assignment")
         start_cpu = cpu()
         start = monotonic()
-        assert enqueue(kafka(), topic, rows(n)) == n
+        sent = enqueue(kafka(), topic, rows(n))
+        if sent != n:
+            raise RuntimeError("incomplete publish")
         published = monotonic()
+        peak = memory_mib()
         while db.stats()["succeeded"] < n:
             if monotonic() - start > 180 or not all(p.is_alive() for p in group):
                 raise TimeoutError(db.stats())
+            if peak is not None:
+                peak = max(peak, memory_mib())
             sleep(.05)
         complete = monotonic()
         cost = cpu() - start_cpu
@@ -102,7 +112,7 @@ def run(n, workers):
               durable_s=round(complete-start,3), rows_s=round(n/(complete-start),1),
               handler_p50_ms=round(statistics.median(latencies),2),
               handler_p95_ms=round(statistics.quantiles(latencies,n=100)[94],2),
-              cpu_seconds=round(cost,2), parquet_s=round(elapsed,3))), flush=True)
+              sampled_mib=round(peak,1) if peak else None, cpu_seconds=round(cost,2), parquet_s=round(elapsed,3))), flush=True)
     finally:
         finish.set()
         for p in group:

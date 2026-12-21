@@ -34,8 +34,9 @@ class Handler:
                 raise ValueError("invalid URL or timestamp")
             if event.html is not None and not isinstance(event.html, str):
                 raise ValueError("invalid HTML")
-            if any("\0" in field for field in (event.url, event.updated, event.revision)):
+            if any("\0" in field for field in (event.url, event.updated, event.revision, event.html or "")):
                 raise ValueError("invalid NUL")
+            (event.html or "").encode()
             host = event.host
             updated = timestamp(event.updated)
             key = digest(json.dumps([event.url, event.revision], ensure_ascii=False))
