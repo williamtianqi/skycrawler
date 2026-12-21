@@ -1,0 +1,16 @@
+name: Publish SkyCrawler 0.1.0
+on: workflow_dispatch
+permissions:
+  contents: read
+  id-token: write
+jobs:
+  publish:
+    if: github.ref == 'refs/heads/main' && github.actor == 'williamtianqi'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Verify release wheels
+        run: |
+          curl -fsSL --retry 3 https://github.com/williamtianqi/skycrawler/releases/download/v0.1.0/skycrawler-0.1.0-wheels.zip -o wheels.zip
+          echo '236cac2ba8b4c0353e077f4fe08825e48a1c0887d318537a1234ae747acbc986  wheels.zip' | sha256sum -c -
+          unzip wheels.zip -d dist
+      - uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086
