@@ -57,7 +57,7 @@ def enqueue(config, topic, items):
     return count
 
 
-def consume(config, topic, group, handle, *, batch=32, idle=None, maximum=None):
+def consume(config, topic, group, handle, *, batch=32, idle=None, maximum=None, stop=None):
     """Commit only offsets covered by successful, synchronous handler returns."""
     if batch < 1 or (maximum is not None and maximum < 1):
         raise ValueError("positive batch and maximum required")
@@ -86,6 +86,8 @@ def consume(config, topic, group, handle, *, batch=32, idle=None, maximum=None):
     try:
         client.subscribe([topic], on_revoke=revoke, on_lost=revoke)
         while maximum is None or total < maximum:
+            if stop and stop():
+                break
             msg = client.poll(0.25)
             if msg is None:
                 if pending:
