@@ -16,7 +16,7 @@ from .sources import digest, timestamp
 
 
 def process(items, root, hosts, index=0, count=1, extract=None,
-            sinks=(jsonl,), clock=time.time):
+            sinks=(jsonl,), clock=time.time, publish_each=False):
     if not 0 <= index < count <= 256:
         raise ValueError("expected 0 <= index < count <= 256")
     allowed = {h.lower().rstrip(".").encode("idna").decode() for h in hosts}
@@ -46,6 +46,8 @@ def process(items, root, hosts, index=0, count=1, extract=None,
         if db.execute("SELECT 1 FROM ledger WHERE window=?", (window,)).fetchone():
             from uuid import uuid4
             window += "-" + uuid4().hex
+        if publish_each:
+            publish(db, folder, sinks)
         for event in items:
             if event.host not in allowed:
                 stats["excluded"] += 1
@@ -72,6 +74,10 @@ def process(items, root, hosts, index=0, count=1, extract=None,
                 db.execute("INSERT INTO ledger VALUES(?,?,?,?)",
                            (key, event.revision, window, json.dumps(record, ensure_ascii=False)))
             stats["succeeded" if result.ok else "failed"] += 1
+            if publish_each:
+                publish(db, folder, sinks)
+                from uuid import uuid4
+                window = uuid4().hex
         publish(db, folder, sinks)
         return stats
 
